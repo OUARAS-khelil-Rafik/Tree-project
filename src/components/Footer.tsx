@@ -1,82 +1,64 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github, Mail, Heart, Code2, BookOpen } from 'lucide-react';
+import { Github, Mail, Heart, Code2, Linkedin } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const currentYear = new Date().getFullYear();
+  
   return (
     <motion.footer
       initial={{ y: 50, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white py-16 mt-20"
+      className="glass-effect border-t border-white/5 mt-12 md:mt-16"
     >
-      {/* Background decoration */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+      <div className="container-responsive py-10 md:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-10">
           {/* About */}
           <motion.div
             whileHover={{ y: -5 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg">
-                <Code2 size={24} className="text-white" />
-              </div>
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                About
+            <div className="flex items-center gap-2">
+              <motion.div
+                animate={{ rotate: [0, 360] }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20"
+              >
+                <Code2 size={20} className="text-purple-400" />
+              </motion.div>
+              <h3 className="text-lg font-bold gradient-text">
+                About This Project
               </h3>
             </div>
-            <p className="text-gray-300 leading-relaxed">
-              A comprehensive educational platform featuring C programming courses with interactive code examples, detailed explanations, and professional animations.
+            <p className="text-gray-400 text-sm leading-relaxed">
+              A comprehensive educational platform featuring C programming courses with interactive code examples, 
+              detailed explanations, and professional animations. Perfect for students and developers.
             </p>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <span>Made with</span>
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 1, repeat: Infinity }}
-              >
-                <Heart size={16} className="text-red-500 fill-red-500" />
-              </motion.div>
-              <span>& React</span>
-            </div>
           </motion.div>
 
-          {/* Quick Links */}
+          {/* Courses */}
           <motion.div
             whileHover={{ y: -5 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-gradient-to-br from-green-600 to-blue-600 rounded-lg">
-                <BookOpen size={24} className="text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">Courses</h3>
-            </div>
-            <ul className="text-gray-300 space-y-3">
-              <motion.li whileHover={{ x: 5 }} className="flex items-center gap-2">
-                <span className="text-blue-400">▸</span>
-                <span>Arrays & Pointers</span>
-              </motion.li>
-              <motion.li whileHover={{ x: 5 }} className="flex items-center gap-2">
-                <span className="text-purple-400">▸</span>
-                <span>Structures & Unions</span>
-              </motion.li>
-              <motion.li whileHover={{ x: 5 }} className="flex items-center gap-2">
-                <span className="text-pink-400">▸</span>
-                <span>Linked Lists</span>
-              </motion.li>
-              <motion.li whileHover={{ x: 5 }} className="flex items-center gap-2">
-                <span className="text-green-400">▸</span>
-                <span>Recursion & Trees</span>
-              </motion.li>
-              <motion.li whileHover={{ x: 5 }} className="flex items-center gap-2">
-                <span className="text-yellow-400">▸</span>
-                <span>Sorting & Algorithms</span>
-              </motion.li>
+            <h3 className="text-lg font-bold text-white">Courses Covered</h3>
+            <ul className="text-gray-400 text-sm space-y-2">
+              {[
+                '📚 Arrays & Pointers',
+                '🏗️ Structures & Unions',
+                '🔗 Linked Lists',
+                '🔄 Recursion & Trees',
+                '🔍 Sorting & Searching',
+                '📁 File I/O Operations',
+              ].map((course, idx) => (
+                <motion.li 
+                  key={idx}
+                  whileHover={{ x: 5, color: '#a78bfa' }}
+                  className="cursor-default transition-colors"
+                >
+                  {course}
+                </motion.li>
+              ))}
             </ul>
           </motion.div>
 
@@ -85,53 +67,68 @@ export const Footer: React.FC = () => {
             whileHover={{ y: -5 }}
             className="space-y-4"
           >
-            <h3 className="text-2xl font-bold text-white mb-6">Connect</h3>
-            <div className="flex gap-4">
-              <motion.a
-                whileHover={{ scale: 1.15, rotate: 5 }}
-                whileTap={{ scale: 0.95 }}
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 bg-gradient-to-br from-gray-700 to-gray-800 rounded-xl hover:from-blue-600 hover:to-purple-600 transition-all shadow-lg hover:shadow-blue-500/50"
-                title="GitHub"
-              >
-                <Github size={28} />
-              </motion.a>
-              <motion.a
-                whileHover={{ scale: 1.15, rotate: 5 }}
-                whileTap={{ scale: 0.95 }}
-                href="mailto:contact@example.com"
-                className="p-4 bg-gradient-to-br from-gray-700 to-gray-800 rounded-xl hover:from-pink-600 hover:to-purple-600 transition-all shadow-lg hover:shadow-pink-500/50"
-                title="Email"
-              >
-                <Mail size={28} />
-              </motion.a>
+            <h3 className="text-lg font-bold text-white">Connect With Developer</h3>
+            <div className="flex gap-3">
+              {[
+                { icon: Github, href: 'https://github.com', label: 'GitHub', color: 'hover:text-purple-400' },
+                { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn', color: 'hover:text-blue-400' },
+                { icon: Mail, href: 'mailto:contact@ouaras.dev', label: 'Email', color: 'hover:text-pink-400' },
+              ].map(({ icon: Icon, href, label, color }) => (
+                <motion.a
+                  key={label}
+                  whileHover={{ scale: 1.2, rotate: 10, y: -5 }}
+                  whileTap={{ scale: 0.9 }}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`p-3 rounded-xl bg-white/5 text-gray-400 ${color} transition-colors border border-white/10 hover:border-purple-500/30`}
+                  title={label}
+                >
+                  <Icon size={20} />
+                </motion.a>
+              ))}
             </div>
-            <div className="mt-8 p-4 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-lg border border-blue-500/30">
-              <p className="text-sm text-gray-300">
-                <span className="font-semibold text-blue-400">Developer:</span><br />
-                <span className="text-lg font-bold text-white">OUARAS Khelil Rafik</span>
-              </p>
+            
+            {/* Tech Stack */}
+            <div className="pt-4">
+              <p className="text-gray-500 text-xs mb-2">Built with:</p>
+              <div className="flex flex-wrap gap-2">
+                {['React', 'TypeScript', 'Tailwind', 'Framer Motion'].map((tech) => (
+                  <span 
+                    key={tech}
+                    className="px-2 py-1 text-xs rounded-md bg-white/5 text-gray-400 border border-white/10"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
           </motion.div>
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-700 pt-8">
-          <div className="text-center text-gray-400">
-            <p className="text-sm">
-              © 2025 C Programming Educational Platform • All rights reserved
-            </p>
-            <p className="text-xs mt-2 text-gray-500">
-              Built with React, TypeScript, Tailwind CSS, Framer Motion & Recharts
+        <div className="border-t border-white/10 pt-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <motion.p 
+              className="text-gray-400 text-sm flex items-center gap-2"
+              animate={{ opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              Developed with 
+              <motion.span
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 0.8, repeat: Infinity }}
+              >
+                <Heart size={16} className="text-red-500 fill-red-500" />
+              </motion.span>
+              by <span className="font-bold gradient-text">OUARAS Khelil Rafik</span>
+            </motion.p>
+            <p className="text-gray-500 text-sm">
+              © {currentYear} C Programming Educational Platform
             </p>
           </div>
         </div>
       </div>
-
-      {/* Bottom gradient line */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
     </motion.footer>
   );
 };

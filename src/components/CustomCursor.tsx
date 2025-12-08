@@ -1,124 +1,121 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 export const CustomCursor: React.FC = () => {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const cursorTrailRef = useRef<SVGSVGElement>(null);
-  const mouseX = useRef(0);
-  const mouseY = useRef(0);
-  const trailParticles = useRef<Array<{ x: number; y: number; life: number }>>([]);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  const [isClicking, setIsClicking] = useState(false);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX.current = e.clientX;
-      mouseY.current = e.clientY;
+    const updateMousePosition = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
 
-      // Update cursor position
-      if (cursorRef.current) {
-        cursorRef.current.style.left = `${e.clientX - 10}px`;
-        cursorRef.current.style.top = `${e.clientY - 10}px`;
-      }
+    const handleMouseDown = () => setIsClicking(true);
+    const handleMouseUp = () => setIsClicking(false);
 
-      // Create trail particles
-      if (Math.random() > 0.7) {
-        trailParticles.current.push({
-          x: e.clientX,
-          y: e.clientY,
-          life: 1
-        });
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'BUTTON' ||
+        target.tagName === 'A' ||
+        target.closest('button') ||
+        target.closest('a') ||
+        target.closest('.cursor-pointer') ||
+        target.closest('.course-card')
+      ) {
+        setIsHovering(true);
+      } else {
+        setIsHovering(false);
       }
     };
 
-    const handleMouseEnter = () => {
-      if (cursorRef.current) {
-        cursorRef.current.style.opacity = '1';
-      }
-    };
-
-    const handleMouseLeave = () => {
-      if (cursorRef.current) {
-        cursorRef.current.style.opacity = '0';
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseenter', handleMouseEnter);
-    document.addEventListener('mouseleave', handleMouseLeave);
-
-    // Animation loop for trail effect
-    const animateTrail = () => {
-      if (cursorTrailRef.current) {
-        const svg = cursorTrailRef.current;
-        svg.innerHTML = '';
-
-        trailParticles.current = trailParticles.current
-          .filter(p => p.life > 0)
-          .map(p => ({ ...p, life: p.life - 0.05 }));
-
-        trailParticles.current.forEach((particle) => {
-          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('cx', particle.x.toString());
-          circle.setAttribute('cy', particle.y.toString());
-          circle.setAttribute('r', (4 * particle.life).toString());
-          circle.setAttribute('fill', `rgba(102, 126, 234, ${0.6 * particle.life})`);
-          circle.setAttribute('filter', 'url(#blur)');
-          svg.appendChild(circle);
-        });
-      }
-
-      requestAnimationFrame(animateTrail);
-    };
-
-    animateTrail();
+    window.addEventListener('mousemove', updateMousePosition);
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('mouseover', handleMouseOver);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseenter', handleMouseEnter);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('mousemove', updateMousePosition);
+      window.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseover', handleMouseOver);
     };
   }, []);
 
   return (
     <>
-      {/* Hide default cursor */}
-      <style>{`
-        * {
-          cursor: none !important;
-        }
-      `}</style>
-
-      {/* Trail SVG */}
-      <svg
-        ref={cursorTrailRef}
-        className="fixed top-0 left-0 w-full h-full pointer-events-none z-50"
-        style={{ filter: 'blur(0.5px)' }}
-      >
-        <defs>
-          <filter id="blur">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Cursor dot */}
-      <div
-        ref={cursorRef}
-        className="fixed w-5 h-5 pointer-events-none z-50 transition-opacity duration-200"
-        style={{
-          background: 'radial-gradient(circle, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.4) 100%)',
-          borderRadius: '50%',
-          boxShadow: '0 0 20px rgba(102, 126, 234, 0.6), 0 0 40px rgba(118, 75, 162, 0.3)',
-          filter: 'drop-shadow(0 0 8px rgba(102, 126, 234, 0.5))',
+      {/* Main cursor */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[9999] mix-blend-difference"
+        animate={{
+          x: mousePosition.x - (isHovering ? 24 : 8),
+          y: mousePosition.y - (isHovering ? 24 : 8),
+          scale: isClicking ? 0.8 : 1,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 500,
+          damping: 28,
+          mass: 0.5,
         }}
       >
-        {/* Inner glow */}
-        <div
-          className="absolute inset-1 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, rgba(200, 200, 255, 0.6) 0%, transparent 100%)',
-            animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        <motion.div
+          className="rounded-full bg-white"
+          animate={{
+            width: isHovering ? 48 : 16,
+            height: isHovering ? 48 : 16,
           }}
+          transition={{ duration: 0.2 }}
         />
-      </div>
+      </motion.div>
+
+      {/* Trailing cursor */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[9998]"
+        animate={{
+          x: mousePosition.x - 20,
+          y: mousePosition.y - 20,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 150,
+          damping: 15,
+          mass: 0.1,
+        }}
+      >
+        <motion.div
+          className="w-10 h-10 rounded-full border-2 border-purple-500/50"
+          animate={{
+            scale: isHovering ? 1.5 : 1,
+            opacity: isHovering ? 0.8 : 0.4,
+          }}
+          transition={{ duration: 0.3 }}
+        />
+      </motion.div>
+
+      {/* Particle trail effect */}
+      {[...Array(3)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="fixed top-0 left-0 pointer-events-none z-[9997]"
+          animate={{
+            x: mousePosition.x - 4,
+            y: mousePosition.y - 4,
+          }}
+          transition={{
+            type: 'spring',
+            stiffness: 100 - i * 20,
+            damping: 20 + i * 5,
+            mass: 0.1 + i * 0.05,
+          }}
+        >
+          <div
+            className="w-2 h-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+            style={{ opacity: 0.3 - i * 0.1 }}
+          />
+        </motion.div>
+      ))}
     </>
   );
 };

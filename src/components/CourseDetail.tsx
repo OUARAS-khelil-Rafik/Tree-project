@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Award, Target, Zap, Code2 } from 'lucide-react';
+import type { Variants } from 'framer-motion';
+import { ArrowLeft, BookOpen, Award, Zap, Target } from 'lucide-react';
 import type { CourseContent } from '../data/coursesData';
 import { CodeViewer } from './CodeViewer';
-import { ComplexityGraph } from './ComplexityGraph';
 
 interface CourseDetailProps {
   course: CourseContent;
@@ -11,158 +11,217 @@ interface CourseDetailProps {
 }
 
 export const CourseDetail: React.FC<CourseDetailProps> = ({ course, onBack }) => {
+  const containerVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2,
+      },
+    },
+  };
+
+  const itemVariants: Variants = {
+    hidden: { y: 30, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 100,
+        damping: 12,
+      },
+    },
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900 to-gray-900 py-16"
+      className="min-h-screen py-8 md:py-12"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container-responsive">
         {/* Back Button */}
         <motion.button
-          whileHover={{ x: -5 }}
-          whileTap={{ scale: 0.95 }}
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          whileHover={{ x: -5, scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           onClick={onBack}
-          className="flex items-center gap-2 text-blue-400 hover:text-blue-300 font-semibold mb-12 transition-all hover:gap-3 group"
+          className="flex items-center gap-2 text-purple-400 hover:text-purple-300 font-semibold mb-8 transition-colors glass-effect px-4 py-2 rounded-xl"
         >
-          <ArrowLeft size={22} className="group-hover:-translate-x-1 transition-transform" />
-          <span>Back to Courses</span>
+          <motion.div
+            animate={{ x: [0, -3, 0] }}
+            transition={{ duration: 1, repeat: Infinity }}
+          >
+            <ArrowLeft size={20} />
+          </motion.div>
+          Back to Courses
         </motion.button>
 
-        {/* Hero Section */}
+        {/* Course Header */}
         <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-          className="mb-16 relative"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="mb-10 md:mb-14"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl blur-xl opacity-20 -z-10" />
-          <div className="bg-gradient-to-r from-gray-800 to-gray-900 rounded-2xl p-12 border border-purple-500 border-opacity-20 backdrop-blur-sm">
-            <div className="flex items-start justify-between gap-8">
-              <div className="flex-1">
-                <div className="text-7xl mb-6 animate-pulse">{course.icon}</div>
-                <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-6">
-                  {course.title}
-                </h1>
-                <p className="text-lg text-gray-300 leading-relaxed max-w-2xl">
-                  {course.description}
-                </p>
-              </div>
-              <div className="hidden lg:block">
-                <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl p-1 transform hover:scale-105 transition-transform">
-                  <div className="bg-gray-900 rounded-lg p-6 w-48">
-                    <p className="text-gray-400 text-sm mb-2">Difficulty</p>
-                    <p className="text-2xl font-bold text-blue-400">{course.complexity}</p>
-                  </div>
-                </div>
+          <motion.div 
+            variants={itemVariants}
+            className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 mb-6"
+          >
+            <motion.span 
+              className="text-5xl md:text-7xl"
+              animate={{ 
+                rotate: [0, 10, -10, 0],
+                scale: [1, 1.1, 1],
+              }}
+              transition={{ duration: 4, repeat: Infinity }}
+            >
+              {course.icon}
+            </motion.span>
+            <div>
+              <h1 className="font-bold gradient-text mb-2">
+                {course.title}
+              </h1>
+              <div className="flex items-center gap-2 text-gray-400">
+                <Target size={16} />
+                <span className="text-sm">Complexity: {course.complexity}</span>
               </div>
             </div>
-          </div>
+          </motion.div>
+          
+          <motion.p 
+            variants={itemVariants}
+            className="text-gray-300 leading-relaxed text-lg md:text-xl max-w-4xl"
+          >
+            {course.description}
+          </motion.p>
         </motion.div>
 
-        {/* Key Points & Features */}
+        {/* Key Points Section */}
         <motion.section
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-16"
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-3 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg">
-              <Award size={28} className="text-white" />
-            </div>
-            <h2 className="text-3xl font-bold text-white">Learning Objectives</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {course.keyPoints.map((point, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ x: -20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.25 + idx * 0.05 }}
-                whileHover={{ translateY: -4, boxShadow: '0 20px 40px rgba(99, 102, 241, 0.2)' }}
-                className="group bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg p-6 border border-gray-700 hover:border-blue-500 transition-all cursor-pointer"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg group-hover:scale-110 transition-transform">
-                    <Target size={20} className="text-white" />
-                  </div>
-                  <p className="text-gray-200 group-hover:text-white transition-colors">{point}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
-
-        {/* Complexity Graphs */}
-        <motion.section
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="mb-16"
+          className="mb-10 md:mb-14 glass-effect rounded-2xl md:rounded-3xl p-6 md:p-8"
         >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-3 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg">
-              <Zap size={28} className="text-white" />
-            </div>
-            <h2 className="text-3xl font-bold text-white">Performance Analysis</h2>
+          <div className="flex items-center gap-3 mb-6">
+            <motion.div
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              className="p-2 rounded-xl bg-gradient-to-r from-yellow-500/20 to-amber-500/20"
+            >
+              <Award size={24} className="text-yellow-400" />
+            </motion.div>
+            <h2 className="text-xl md:text-2xl font-bold text-white">Key Concepts to Master</h2>
           </div>
-          <ComplexityGraph title="Time Complexity Comparison" type="line" />
+          
+          <motion.ul 
+            className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {course.keyPoints.map((point, idx) => (
+              <motion.li
+                key={idx}
+                variants={itemVariants}
+                whileHover={{ x: 5, scale: 1.02 }}
+                className="flex items-start gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+              >
+                <motion.span 
+                  className="text-green-400 font-bold text-lg mt-0.5 flex-shrink-0"
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, delay: idx * 0.1 }}
+                >
+                  ✓
+                </motion.span>
+                <span className="text-gray-300">{point}</span>
+              </motion.li>
+            ))}
+          </motion.ul>
         </motion.section>
 
-        {/* Code Examples */}
+        {/* Code Examples Section */}
         <motion.section
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4 }}
         >
-          <div className="flex items-center gap-3 mb-12">
-            <div className="p-3 bg-gradient-to-br from-green-600 to-blue-600 rounded-lg">
-              <Code2 size={28} className="text-white" />
-            </div>
-            <h2 className="text-3xl font-bold text-white">Practical Examples</h2>
+          <div className="flex items-center gap-3 mb-8">
+            <motion.div
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="p-2 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20"
+            >
+              <BookOpen size={24} className="text-purple-400" />
+            </motion.div>
+            <h2 className="text-xl md:text-2xl font-bold text-white">
+              Practical Code Examples
+            </h2>
+            <span className="text-gray-500 text-sm">({course.examples.length} examples)</span>
           </div>
 
-          <div className="space-y-12">
+          <div className="space-y-8 md:space-y-10">
             {course.examples.map((example, idx) => (
               <motion.div
                 key={idx}
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.45 + idx * 0.1 }}
-                className="group"
+                initial={{ y: 40, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ delay: idx * 0.1 }}
+                className="glass-effect rounded-2xl md:rounded-3xl p-5 md:p-8 hover:border-purple-500/30 transition-all duration-300"
               >
-                <div className="bg-gradient-to-br from-gray-800 via-gray-900 to-gray-900 rounded-2xl border border-gray-700 overflow-hidden hover:border-purple-500 transition-all hover:shadow-2xl hover:shadow-purple-900/20">
-                  {/* Example Header */}
-                  <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-6">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="text-2xl font-bold text-white mb-2">
-                          {idx + 1}. {example.title}
-                        </h3>
-                        <p className="text-blue-100 text-lg">
-                          {example.description}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 bg-white bg-opacity-20 rounded-lg px-4 py-2">
-                        <span className="text-sm font-semibold text-white">Example {idx + 1}</span>
-                      </div>
-                    </div>
+                {/* Example Header */}
+                <div className="mb-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <motion.span
+                      className="flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-sm md:text-base"
+                      whileHover={{ scale: 1.1, rotate: 5 }}
+                    >
+                      {idx + 1}
+                    </motion.span>
+                    <h3 className="text-lg md:text-2xl font-bold text-white">
+                      {example.title}
+                    </h3>
                   </div>
-
-                  {/* Code Content */}
-                  <div className="p-8">
-                    <CodeViewer
-                      code={example.code}
-                      output={example.output}
-                    />
+                  
+                  <div className="flex items-start gap-2 text-gray-400 ml-11 md:ml-13">
+                    <Zap size={16} className="text-yellow-400 flex-shrink-0 mt-1" />
+                    <p className="text-sm md:text-base leading-relaxed">
+                      {example.description}
+                    </p>
                   </div>
                 </div>
+
+                <CodeViewer
+                  code={example.code}
+                  output={example.output}
+                />
               </motion.div>
             ))}
           </div>
         </motion.section>
+
+        {/* Bottom Navigation */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-12 md:mt-16 text-center"
+        >
+          <motion.button
+            whileHover={{ scale: 1.05, boxShadow: '0 20px 40px rgba(102, 126, 234, 0.3)' }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onBack}
+            className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold text-lg shadow-lg"
+          >
+            ← Explore More Courses
+          </motion.button>
+        </motion.div>
       </div>
     </motion.div>
   );

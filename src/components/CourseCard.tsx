@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight, BookOpen, Code2 } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 
 interface CourseCardProps {
   id: string;
@@ -9,14 +9,27 @@ interface CourseCardProps {
   description: string;
   complexity: 'Beginner' | 'Intermediate' | 'Advanced';
   onClick: () => void;
-  examples?: number;
-  keyPoints?: number;
 }
 
-const complexityGradients = {
-  'Beginner': 'from-green-500 to-emerald-600 text-green-200',
-  'Intermediate': 'from-yellow-500 to-orange-600 text-yellow-200',
-  'Advanced': 'from-red-500 to-pink-600 text-red-200',
+const complexityConfig = {
+  'Beginner': {
+    bg: 'bg-gradient-to-r from-green-500/20 to-emerald-500/20',
+    border: 'border-green-500/30',
+    text: 'text-green-400',
+    glow: 'rgba(34, 197, 94, 0.3)',
+  },
+  'Intermediate': {
+    bg: 'bg-gradient-to-r from-yellow-500/20 to-amber-500/20',
+    border: 'border-yellow-500/30',
+    text: 'text-yellow-400',
+    glow: 'rgba(234, 179, 8, 0.3)',
+  },
+  'Advanced': {
+    bg: 'bg-gradient-to-r from-red-500/20 to-rose-500/20',
+    border: 'border-red-500/30',
+    text: 'text-red-400',
+    glow: 'rgba(239, 68, 68, 0.3)',
+  }
 };
 
 export const CourseCard: React.FC<CourseCardProps> = ({
@@ -24,89 +37,80 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   title,
   description,
   complexity,
-  onClick,
-  examples = 0,
-  keyPoints = 0
+  onClick
 }) => {
+  const config = complexityConfig[complexity];
+
   return (
     <motion.div
-      whileHover={{ y: -12, boxShadow: '0 30px 60px rgba(99, 102, 241, 0.3)' }}
-      whileTap={{ scale: 0.96 }}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className="group relative overflow-hidden rounded-2xl cursor-pointer h-80 bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-purple-500 transition-all duration-300"
+      className="course-card p-5 md:p-6 cursor-pointer group h-full flex flex-col"
     >
-      {/* Background gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-transparent via-purple-600/0 to-purple-900/20 group-hover:via-purple-600/20 transition-all duration-500" />
-      
-      {/* Floating background decoration */}
-      <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 -mr-20 -mt-20" />
+      {/* Glow effect on hover */}
+      <motion.div
+        className="absolute inset-0 rounded-[20px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+        style={{
+          background: `radial-gradient(circle at center, ${config.glow} 0%, transparent 70%)`,
+        }}
+      />
 
-      {/* Content */}
-      <div className="relative h-full flex flex-col p-8 z-10">
-        {/* Icon Container */}
-        <div className="mb-6 flex items-center justify-center">
-          <motion.div
-            whileHover={{ scale: 1.15, rotate: 5 }}
-            className="text-6xl filter drop-shadow-lg group-hover:drop-shadow-2xl transition-all"
+      <div className="relative z-10 flex flex-col h-full">
+        {/* Icon and Badge Row */}
+        <div className="flex items-start justify-between mb-4">
+          <motion.div 
+            className="text-4xl md:text-5xl"
+            animate={{ 
+              rotate: [0, 5, -5, 0],
+            }}
+            transition={{ 
+              duration: 4, 
+              repeat: Infinity,
+              repeatType: 'reverse',
+            }}
           >
             {icon}
           </motion.div>
+          
+          <motion.span 
+            className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${config.bg} ${config.border} ${config.text} flex items-center gap-1`}
+            whileHover={{ scale: 1.05 }}
+          >
+            <Sparkles size={12} />
+            {complexity}
+          </motion.span>
         </div>
-
+        
         {/* Title */}
-        <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-blue-400 group-hover:to-purple-400 group-hover:bg-clip-text transition-all text-center">
+        <h3 className="text-lg md:text-xl font-bold text-white mb-2 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-pink-400 transition-all duration-300">
           {title}
         </h3>
-
+        
         {/* Description */}
-        <p className="text-gray-300 text-sm mb-6 line-clamp-2 flex-1 leading-relaxed text-center">
+        <p className="text-gray-400 text-sm leading-relaxed mb-4 flex-grow line-clamp-3">
           {description}
         </p>
-
-        {/* Stats */}
-        {(examples > 0 || keyPoints > 0) && (
-          <div className="space-y-2 mb-6 text-sm">
-            {examples > 0 && (
-              <div className="flex items-center justify-center gap-2 text-gray-400">
-                <Code2 size={16} className="text-blue-400" />
-                <span>{examples} Examples</span>
-              </div>
-            )}
-            {keyPoints > 0 && (
-              <div className="flex items-center justify-center gap-2 text-gray-400">
-                <BookOpen size={16} className="text-green-400" />
-                <span>{keyPoints} Objectives</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="flex items-center justify-center pt-4 border-t border-gray-700">
-          <span className={`px-4 py-2 rounded-full text-sm font-bold bg-gradient-to-r ${complexityGradients[complexity]}`}>
-            {complexity}
+        
+        {/* CTA Button */}
+        <motion.div 
+          className="flex items-center text-purple-400 font-semibold text-sm mt-auto"
+          whileHover={{ x: 5 }}
+        >
+          <span className="relative">
+            Explore Course
+            <motion.span
+              className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-300"
+            />
           </span>
-        </div>
-
-        {/* CTA */}
-        <div className="flex items-center justify-center text-purple-400 group-hover:text-purple-300 transition-colors mt-4 font-semibold text-sm opacity-0 group-hover:opacity-100">
-          Learn More <ChevronRight size={18} className="ml-1" />
-        </div>
+          <motion.div
+            animate={{ x: [0, 5, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+          >
+            <ChevronRight size={18} className="ml-1" />
+          </motion.div>
+        </motion.div>
       </div>
-
-      {/* Hover shine effect */}
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-10"
-        animate={{
-          x: ['100%', '-100%'],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-        style={{ pointerEvents: 'none' }}
-      />
     </motion.div>
   );
 };
